@@ -2,68 +2,97 @@ import { useState } from "react";
 import { auth } from "../firebase/firebase";
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../components/context/hooks";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [register, setRegister] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const destination = useLocation().state?.from === "/cart" ? "/cart" : "/";
+  if (!auth || user) return <Navigate to={destination} replace />;
 
-  const emailLogin = async (e) => {
-    e.preventDefault();
+  async function login(event) {
+    event?.preventDefault();
+    setPending(true);
+    setError("");
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      navigate("/");
+      if (event) {
+        const values = new FormData(event.currentTarget);
+        const action = register
+          ? createUserWithEmailAndPassword
+          : signInWithEmailAndPassword;
+        await action(auth, values.get("email").trim(), values.get("password"));
+      } else {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      }
+      navigate(destination, { replace: true });
     } catch (err) {
-      alert(err.message);
+      setError(
+        {
+          "auth/email-already-in-use":
+            "That email is registered. Try signing in.",
+          "auth/invalid-credential":
+            "Check your email and password and try again.",
+          "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        }[err.code] ||
+          "Unable to continue. Check your connection or try another sign-in method.",
+      );
+    } finally {
+      setPending(false);
     }
-  };
-
-  const googleLogin = async () => {
-    try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-      navigate("/");
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
+  }
   return (
-    <div className="login-wrapper">
-      <div className="login-card">
-        <h2>Sign in</h2>
-        <p className="subtitle">Continue to Mini E-Commerce</p>
-
-        <form onSubmit={emailLogin}>
+    <section className="panel login">
+      <h1>{register ? "Create account" : "Sign in"}</h1>
+      <p>
+        {destination === "/cart"
+          ? "Continue to your cart for test checkout."
+          : "Welcome to Sonora."}
+      </p>
+      <form onSubmit={login}>
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="email" required />
+        </label>
+        <label>
+          Password
           <input
-            type="email"
-            placeholder="Email"
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
+            name="password"
             type="password"
-            placeholder="Password"
-            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={register ? "new-password" : "current-password"}
             required
+            minLength={6}
           />
-          <button className="primary-btn">Login</button>
-        </form>
-
-        <div className="divider">OR</div>
-
-        <button className="google-btn" onClick={googleLogin}>
-          <img
-            src="https://www.svgrepo.com/show/475656/google-color.svg"
-            alt="google"
-          />
-          Sign in with Google
+        </label>
+        <button className="btn" disabled={pending}>
+          {register ? "Create account" : "Sign in"}
         </button>
-      </div>
-    </div>
+      </form>
+      <button
+        className="btn outline"
+        disabled={pending}
+        onClick={() => login()}
+      >
+        Continue with Google
+      </button>
+      {error && <p role="alert">{error}</p>}
+      <button
+        className="link"
+        disabled={pending}
+        onClick={() => {
+          setRegister(!register);
+          setError("");
+        }}
+      >
+        {register ? "Already registered? Sign in" : "Create a new account"}
+      </button>
+    </section>
   );
 }

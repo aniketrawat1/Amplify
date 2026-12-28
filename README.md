@@ -1,108 +1,50 @@
-# Mini E-Commerce Store
+# Sonora · React e-commerce cart
 
-This is a mini e-commerce web app built using **React**.  
-I created this project to practice real-world frontend concepts like cart management, authentication, and payment flow.
+A small electronics shop built with React, Vite, React Router and plain CSS. I used this project to explore how product browsing, saved items, sign-in and checkout fit together.
 
-The focus of this project is **functionality and clean logic**, not heavy UI libraries.
+![Sonora wireless headphones](public/images/hero.webp)
 
----
+## Run the store
 
-## What this project currently does
+Use Node.js 22.12+ or Node.js 24 and npm.
 
-### Cart
-- Add products to cart
-- Increase and decrease product quantity
-- Remove items or clear the cart
-- Cart count updates automatically in the header
-- Cart state is handled using React Context
+```sh
+npm ci
+npm run dev
+```
 
-### Login
-- Firebase Authentication
-- Email & password login
-- Google login
-- User must be logged in before checkout
+Open the local URL printed by Vite. The default demo works without an account, API keys or a payment service. Filter by category, sort by price, select a product for details or tap the heart to save it.
 
-### Payments (Test Mode)
-- Razorpay Checkout integration (test mode only)
-- Total amount comes directly from cart state
-- Payment popup opens on “Proceed to Checkout”
-- On successful payment, the cart is cleared
-- No real money is involved
+Try adding two headphones and a watch. The header should show three items and the cart should total ₹6,997. Cancel a demo checkout to keep the items, or confirm it to see the receipt and clear the cart.
 
-This payment setup is meant for **demo and learning purposes**.
+## How the cart works
 
-## Tech used
+- The catalogue in `src/data/products.js` supplies the names, prices in rupees and local images for each view.
+- Cart and saved items are local to the current browser. The cart stores IDs and quantities, so it can rebuild older carts that used a different name field. Unavailable storage falls back to memory.
+- The quantity limit is 99 per product. Decreasing from one removes that item.
+- The demo creates no backend order and collects no real money. The receipt lasts until you leave the page.
 
-- React (Vite)
-- React Router
-- Context API
-- Firebase Authentication
-- Razorpay Checkout (Test Mode)
-- Plain CSS
+## Optional sign-in and test payments
 
----
+Copy `.env.example` to `.env.local` and restart Vite after changing settings. For a hosted build, configure the same variables in the hosting dashboard before building.
 
-## Payment testing
+1. Fill in all four Firebase web app values. Enable Email/Password and Google in Firebase Authentication and authorize the host domain. With Firebase configured, checkout requires sign-in and returns to the cart.
+2. Add a Razorpay **test key ID** starting with `rzp_test_` to enable the test popup after login. Without both services configured, checkout remains a simulation.
+3. Use only public web configuration. Vite embeds `VITE_` values in the browser bundle. Keep key secrets and service account files out of the frontend and Git.
 
-Razorpay is running in **test mode**.
+This is a portfolio demo. Real fulfillment would require a backend that verifies identity, calculates prices, creates orders and verifies payment signatures. The client callback only drives the test interface.
 
-Use these test card details:
-Card number: 4111 1111 1111 1111
-Expiry: Any future date
-CVV: Any 3 digits
-OTP: 123456
+## Checks and deployment
 
-No actual payment is processed.
+```sh
+npm test
+npm run lint
+npm run build
+npm run preview
+```
 
-## Folder overview
-src/
-components/
-context/
-AuthContext.jsx
-CartContext.jsx
-Header.jsx
-ProductCard.jsx
+The Node tests cover cart quantities, totals, restored data, invalid payment settings and a Razorpay test double. They do not contact a payment provider.
 
-pages/
-Home.jsx
-Cart.jsx
-Login.jsx
+Deploy the contents of `dist` at the site root. The build creates direct entries for the cart, saved items and login routes. A Netlify redirect rule is included.
 
-firebase/
-firebase.js
-
-data/
-products.js
-
-## Environment variables
-
-Firebase keys are stored in a `.env` file and are **not committed** to GitHub.
-
-Example
-``env
-VITE_FIREBASE_API_KEY=xxxx.
-
-Current status:
-
-Cart functionality complete
-Authentication complete
-Payment flow integrated (test mode)
-UI intentionally kept simple
-Future plans
-Backend for payment verification
-Order history page
-Better checkout confirmation
-
-Admin product management (optional)
-
-Author
-
-Aniket Rawat
-GitHub: https://github.com/aniketrawat1
-
-This project is built for learning and portfolio purposes.
-
-
-
-
-
+Built by [Aniket Rawat](https://github.com/aniketrawat1). The hero, watch and speaker are AI-generated illustrations for the demo.

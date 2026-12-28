@@ -1,0 +1,51 @@
+import products from "./products.js";
+
+export function readList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveList(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage may be blocked. The current session still works in memory.
+  }
+}
+
+// Accept legacy rows with name or title, but never rely on a cached price.
+export function restoreCart(rows) {
+  return products.flatMap((product) => {
+    const quantity = rows.find((row) => row?.id === product.id)?.quantity;
+    return Number.isSafeInteger(quantity) && quantity > 0
+      ? [{ ...product, quantity: Math.min(99, quantity) }]
+      : [];
+  });
+}
+
+export function changeQuantity(cart, product, delta) {
+  if (!cart.some((row) => row.id === product.id)) {
+    return delta > 0 ? [...cart, { ...product, quantity: 1 }] : cart;
+  }
+  return cart
+    .map((row) =>
+      row.id === product.id
+        ? { ...row, quantity: Math.min(99, row.quantity + delta) }
+        : row,
+    )
+    .filter((row) => row.quantity > 0);
+}
+
+export function totals(cart) {
+  return cart.reduce(
+    (result, row) => ({
+      count: result.count + row.quantity,
+      total: result.total + row.price * row.quantity,
+    }),
+    { count: 0, total: 0 },
+  );
+}

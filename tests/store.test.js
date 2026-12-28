@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import products from "../src/data/products.js";
+import {
+  changeQuantity,
+  readList,
+  restoreCart,
+  totals,
+} from "../src/data/cart.js";
+import { startTestPayment } from "../src/data/checkout.js";
+
+const [headphones, watch] = products;
+
+test("repeated adds update one row and the total item count", () => {
+  let cart = changeQuantity([], headphones, 1);
+  cart = changeQuantity(cart, headphones, 1);
+  cart = changeQuantity(cart, watch, 1);
+  assert.equal(cart.length, 2);
+  assert.deepEqual(totals(cart), { count: 3, total: 6997 });
+  cart = changeQuantity(cart, watch, -1);
+  assert.equal(cart.length, 1);
+  assert.deepEqual(totals(cart), { count: 2, total: 3998 });
+});
+
+test("legacy names and cached prices are replaced from the catalogue", () => {
+  const rows = restoreCart([
+    { id: 1, name: "Old name", quantity: 3, price: 1 },
+  ]);
+  assert.deepEqual(rows, [{ ...headphones, quantity: 3 }]);
+});
+
+test("unknown, malformed and duplicate items do not corrupt totals", () => {
+  const rows = restoreCart([
+    null,
+    { id: 2, quantity: -1 },
+    { id: 1, quantity: 2 },
+    { id: 1, quantity: 1 },
+    { id: 3, quantity: 0.5 },
+    { id: 88, quantity: 3 },
+  ]);
+  assert.deepEqual(totals(rows), { count: 2, total: 3998 });
+});
+
+test("damaged storage falls back to an empty cart", () => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: () => "{" },
+  });
+  try {
+    assert.deepEqual(readList("cart"), []);
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});
+
+test("quantity limit applies to restored and updated carts", () => {
+  const cart = restoreCart([{ id: 2, quantity: 101 }]);
+  assert.equal(changeQuantity(cart, watch, 1)[0].quantity, 99);
+});
+
+test("checkout refuses live keys and missing identity", () => {
+  assert.throws(() =>
+    startTestPayment("rzp_live_example", "demo@example.com", 100),
+  );
+  assert.throws(() => startTestPayment("rzp_test_example", "", 100));
+});
+
+test("Razorpay stub receives paise and distinguishes dismissal from success", async () => {
+  let options;
+  globalThis.window = {
+    Razorpay: class {
+      constructor(config) {
+        options = config;
+      }
+      open() {}
+    },
+  };
+  try {
+    const start = () =>
+      startTestPayment("rzp_test_example", "demo@example.com", 1999);
+    const cancelled = start();
+    assert.equal(options.amount, 199900);
+    assert.equal(options.currency, "INR");
+    options.modal.ondismiss();
+    assert.equal(await cancelled, false);
+    const paid = start();
+    options.handler();
+    assert.equal(await paid, true);
+  } finally {
+    delete globalThis.window;
+  }
+});

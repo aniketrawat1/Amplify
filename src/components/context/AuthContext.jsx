@@ -1,30 +1,29 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../../firebase/firebase";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./hooks";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(auth));
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setLoading(false);
-    });
-    return unsub;
+    if (!auth) return;
+    return onAuthStateChanged(
+      auth,
+      (next) => {
+        setUser(next);
+        setLoading(false);
+      },
+      () => setLoading(false),
+    );
   }, []);
 
-  const logout = () => signOut(auth);
-
-  if (loading) return null;
-
   return (
-    <AuthContext.Provider value={{ user, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, logout: () => signOut(auth) }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
-
-export const useAuth = () => useContext(AuthContext);
