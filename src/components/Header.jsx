@@ -1,6 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
 import { useCart, useAuth } from "./context/hooks";
-import { auth } from "../firebase/firebase";
 import Icon from "./Icon";
 
 export default function Header() {
@@ -19,16 +18,17 @@ export default function Header() {
             <Icon name="heart" filled={saved.length > 0} />
             <span>Saved</span>
           </NavLink>
-          {auth &&
-            !loading &&
-            (user ? (
-              <button onClick={logout}>Sign out</button>
-            ) : (
-              <NavLink to="/login" aria-label="Sign in">
-                <Icon name="user" />
-                <span>Sign in</span>
-              </NavLink>
-            ))}
+          {user ? (
+            <button className="account" onClick={logout} title={user.email}>
+              <Icon name="user" />
+              Sign out
+            </button>
+          ) : (
+            <NavLink className="account" to="/login" aria-label="Sign in">
+              <Icon name="user" />
+              {loading ? "Checking…" : "Sign in"}
+            </NavLink>
+          )}
           <NavLink className="bag" to="/cart" aria-label={`Cart (${count})`}>
             <Icon name="bag" />
             <span>Cart</span>

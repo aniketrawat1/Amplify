@@ -6,6 +6,9 @@ import {
   readList,
   restoreCart,
   totals,
+  loadLists,
+  mergeLists,
+  storeLists,
 } from "../src/data/cart.js";
 import { startTestPayment } from "../src/data/checkout.js";
 
@@ -84,11 +87,61 @@ test("Razorpay stub receives paise and distinguishes dismissal from success", as
     assert.equal(options.amount, 199900);
     assert.equal(options.currency, "INR");
     options.modal.ondismiss();
-    assert.equal(await cancelled, false);
+    assert.equal(await cancelled, null);
     const paid = start();
-    options.handler();
-    assert.equal(await paid, true);
+    options.handler({ razorpay_payment_id: "pay_example" });
+    assert.equal(await paid, "pay_example");
+    const invalid = start();
+    options.handler({});
+    await assert.rejects(invalid, /Missing payment reference/);
   } finally {
     delete globalThis.window;
   }
+});
+
+test("login merges guest quantities and deduplicates saved products", () => {
+  const guest = { cart: restoreCart([{ id: 1, quantity: 4 }]), saved: [1, 2] };
+  const account = {
+    cart: restoreCart([
+      { id: 1, quantity: 3 },
+      { id: 2, quantity: 1 },
+    ]),
+    saved: [2, 3],
+  };
+  const merged = mergeLists(account, guest);
+  assert.deepEqual(merged.saved, [1, 2, 3]);
+  assert.equal(merged.cart[0].quantity, 7);
+  assert.equal(merged.cart[1].quantity, 1);
+  assert.equal(guest.cart[0].quantity, 4);
+});
+
+test("account data stays separate from guest and other local carts", () => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const data = new Map();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      setItem: (key, value) => data.set(key, value),
+      getItem: (key) => data.get(key),
+    },
+  });
+  try {
+    storeLists("one", { cart: [{ ...watch, quantity: 2 }], saved: [1] });
+    assert.equal(loadLists("one").cart[0].quantity, 2);
+    assert.deepEqual(loadLists(null), { cart: [], saved: [] });
+    assert.deepEqual(loadLists("two"), { cart: [], saved: [] });
+    assert.equal(data.get("cart:one"), '[{"id":2,"quantity":2}]');
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});
+
+test("Razorpay is not opened with a malformed amount or key", () => {
+  for (const total of [0, -1, NaN, Infinity]) {
+    assert.throws(() =>
+      startTestPayment("rzp_test_example", "demo@example.com", total),
+    );
+  }
+  assert.throws(() => startTestPayment("rzp_test_", "demo@example.com", 100));
 });

@@ -6,20 +6,49 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../components/context/hooks";
+
+const messages = {
+  "auth/email-already-in-use": "That email is registered. Try signing in.",
+  "auth/invalid-credential": "Check your email and password and try again.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/weak-password": "Please choose a stronger password.",
+  "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+  "auth/popup-blocked": "Allow pop-ups to continue with Google.",
+  "auth/unauthorized-domain":
+    "Google sign-in is unavailable on this domain. Use email and password instead.",
+  "auth/operation-not-allowed": "This sign-in method is disabled in Firebase.",
+  "auth/too-many-requests": "Too many attempts. Please try again later.",
+  "auth/network-request-failed":
+    "Unable to reach Firebase. Check your connection and try again.",
+};
 
 export default function Login() {
   const [register, setRegister] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const { user } = useAuth();
-  const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const destination = useLocation().state?.from === "/cart" ? "/cart" : "/";
-  if (!auth || user) return <Navigate to={destination} replace />;
+  // The auth observer owns the redirect so the cart receives the signed-in user first.
+  if (user) return <Navigate to={destination} replace />;
+  if (!auth)
+    return (
+      <section className="panel login">
+        <h1>Sign in</h1>
+        <p role="alert">
+          Firebase sign-in is unavailable on this build. The store owner needs
+          to configure Firebase.
+        </p>
+        <Link className="link" to={destination}>
+          Go back
+        </Link>
+      </section>
+    );
 
   async function login(event) {
     event?.preventDefault();
+    if (pending || loading) return;
     setPending(true);
     setError("");
     try {
@@ -32,28 +61,18 @@ export default function Login() {
       } else {
         await signInWithPopup(auth, new GoogleAuthProvider());
       }
-      navigate(destination, { replace: true });
     } catch (err) {
-      setError(
-        {
-          "auth/email-already-in-use":
-            "That email is registered. Try signing in.",
-          "auth/invalid-credential":
-            "Check your email and password and try again.",
-          "auth/popup-closed-by-user": "Google sign-in was cancelled.",
-        }[err.code] ||
-          "Unable to continue. Check your connection or try another sign-in method.",
-      );
-    } finally {
+      setError(messages[err.code] || "Unable to continue. Please try again.");
       setPending(false);
     }
   }
+
   return (
     <section className="panel login">
       <h1>{register ? "Create account" : "Sign in"}</h1>
       <p>
         {destination === "/cart"
-          ? "Continue to your cart for test checkout."
+          ? "Return to your cart for Razorpay test checkout."
           : "Welcome to Sonora."}
       </p>
       <form onSubmit={login}>
@@ -71,18 +90,28 @@ export default function Login() {
             minLength={6}
           />
         </label>
-        <button className="btn" disabled={pending}>
-          {register ? "Create account" : "Sign in"}
+        {register && (
+          <p className="help">
+            Use at least six characters. This creates a Firebase account for the
+            store.
+          </p>
+        )}
+        {error && (
+          <p className="help" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="btn" disabled={loading || pending}>
+          {pending ? "Please wait…" : register ? "Create account" : "Sign in"}
         </button>
       </form>
       <button
-        className="btn outline"
-        disabled={pending}
+        className="btn outline google"
+        disabled={loading || pending}
         onClick={() => login()}
       >
         Continue with Google
       </button>
-      {error && <p role="alert">{error}</p>}
       <button
         className="link"
         disabled={pending}

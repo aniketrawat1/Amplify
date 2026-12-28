@@ -1,5 +1,15 @@
+export function isTestKey(key) {
+  return /^rzp_test_[A-Za-z0-9]+$/.test(key);
+}
+
 export function startTestPayment(key, email, total) {
-  if (!key?.startsWith("rzp_test_") || !email || total <= 0) {
+  const amount = total * 100;
+  if (
+    !isTestKey(key) ||
+    !email ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0
+  ) {
     throw new Error("Test checkout is unavailable.");
   }
   return new Promise((resolve, reject) => {
@@ -7,13 +17,18 @@ export function startTestPayment(key, email, total) {
       try {
         const payment = new window.Razorpay({
           key,
-          amount: total * 100,
+          amount,
           currency: "INR",
           name: "Sonora",
-          description: "Test order",
+          description: "Test checkout",
           prefill: { email },
-          handler: () => resolve(true),
-          modal: { ondismiss: () => resolve(false) },
+          theme: { color: "#1c1b19" },
+          handler: (response) => {
+            if (response?.razorpay_payment_id)
+              resolve(response.razorpay_payment_id);
+            else reject(new Error("Missing payment reference."));
+          },
+          modal: { ondismiss: () => resolve(null) },
         });
         payment.open();
       } catch (error) {

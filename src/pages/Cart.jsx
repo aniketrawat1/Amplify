@@ -1,39 +1,47 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart, useAuth } from "../components/context/hooks";
 import { auth } from "../firebase/firebase";
 import CartItem from "../components/CartItem";
 import Icon from "../components/Icon";
 import { money } from "../data/products";
-import { startTestPayment } from "../data/checkout";
+import { isTestKey, startTestPayment } from "../data/checkout";
 
 const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
-const testPayment = Boolean(auth && key?.startsWith("rzp_test_"));
+const testPayment = Boolean(auth && isTestKey(key));
 
 export default function Cart() {
+  const { user } = useAuth();
+  return <CartPage key={user?.uid ?? "visitor"} />;
+}
+
+function CartPage() {
   const { cart, total, count, clearCart } = useCart();
   const { user, loading } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState(null);
-  const dialog = useRef(null);
+
   const navigate = useNavigate();
 
-  function complete() {
-    setReceipt({ count, total });
-    clearCart();
-  }
-
   async function proceed() {
-    if (auth && !user) return navigate("/login", { state: { from: "/cart" } });
-    if (!testPayment) return dialog.current.showModal();
+    if (pending || loading) return;
+    if (!user) return navigate("/login", { state: { from: "/cart" } });
+    if (!testPayment) return;
     setError("");
     setPending(true);
     try {
-      if (await startTestPayment(key, user.email, total)) complete();
-      else setError("Checkout cancelled. Your items are still here.");
+      const reference = await startTestPayment(key, user.email, total);
+      if (reference) {
+        setReceipt({ count, total, reference });
+        clearCart();
+      } else {
+        setError("Checkout cancelled. Your items are still here.");
+      }
     } catch {
-      setError("Could not open Razorpay. Check your connection and try again.");
+      setError(
+        "Razorpay could not confirm the test payment. Your cart has been kept.",
+      );
     } finally {
       setPending(false);
     }
@@ -43,12 +51,15 @@ export default function Cart() {
     return (
       <section className="wrap empty">
         <Icon name={receipt ? "check" : "bag"} />
-        <h1>{receipt ? "Demo order complete" : "Your cart is empty"}</h1>
+        <h1>{receipt ? "Test checkout complete" : "Your cart is empty"}</h1>
         <p>
           {receipt
             ? `${receipt.count} item${receipt.count === 1 ? "" : "s"} · ${money(receipt.total)}. No payment was collected.`
             : "Explore the collection to add your first item."}
         </p>
+        {receipt && (
+          <p className="help">Razorpay test reference · {receipt.reference}</p>
+        )}
         <Link className="btn" to="/">
           Continue shopping
         </Link>
@@ -85,42 +96,27 @@ export default function Cart() {
           </strong>
           <button
             className="btn gold"
-            disabled={pending || loading}
+            disabled={pending || loading || !testPayment}
             onClick={proceed}
           >
             {pending
-              ? "Opening checkout…"
-              : auth && !user
-                ? "Sign in to check out"
-                : testPayment
-                  ? "Razorpay test checkout"
-                  : "Demo checkout"}
+              ? "Opening Razorpay…"
+              : loading
+                ? "Checking sign-in…"
+                : !testPayment
+                  ? "Checkout unavailable"
+                  : !user
+                    ? "Sign in to check out"
+                    : "Pay " + money(total) + " with Razorpay"}
           </button>
           <small>
-            {testPayment ? "Razorpay test mode" : "Simulated order"} · No real
-            charges
+            {testPayment
+              ? "Razorpay test mode · No real charges"
+              : "Firebase and a Razorpay test key ID are required."}
           </small>
           {error && <p role="alert">{error}</p>}
         </aside>
       </div>
-      <dialog ref={dialog} aria-label="Confirm demo order">
-        <div className="panel confirm">
-          <h2>Confirm demo order</h2>
-          <p>
-            {count} {count === 1 ? "item" : "items"} · {money(total)}
-          </p>
-          <p>
-            This is a simulation. No money will be charged and nothing will be
-            shipped.
-          </p>
-          <button className="btn" onClick={complete}>
-            Place demo order
-          </button>
-          <button className="link" onClick={() => dialog.current.close()}>
-            Cancel
-          </button>
-        </div>
-      </dialog>
     </section>
   );
 }

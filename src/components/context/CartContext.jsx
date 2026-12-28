@@ -1,34 +1,43 @@
 import { useEffect, useState } from "react";
-import { CartContext } from "./hooks";
+import { CartContext, useAuth } from "./hooks";
 import {
   changeQuantity,
-  readList,
-  restoreCart,
-  saveList,
+  loadLists,
+  mergeLists,
+  storeLists,
   totals,
 } from "../../data/cart";
-import products from "../../data/products";
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState(() => restoreCart(readList("cart")));
-  const [saved, setSaved] = useState(() => {
-    const ids = readList("saved");
-    return products.filter((p) => ids.includes(p.id)).map((p) => p.id);
-  });
+  const { user } = useAuth();
+  const uid = user?.uid || null;
+  const [state, setState] = useState(() => ({ uid: null, ...loadLists(null) }));
 
-  useEffect(
-    () =>
-      saveList(
-        "cart",
-        cart.map(({ id, quantity }) => ({ id, quantity })),
-      ),
-    [cart],
-  );
-  useEffect(() => saveList("saved", saved), [saved]);
+  // Switch lists before rendering children so no prior account's cart is shown.
+  if (state.uid !== uid) {
+    const lists = loadLists(uid);
+    const next = uid && !state.uid ? mergeLists(lists, state) : lists;
+    setState({ uid, ...next });
+  }
 
+  useEffect(() => {
+    storeLists(state.uid, state);
+    if (state.uid) storeLists(null, { cart: [], saved: [] });
+  }, [state]);
+
+  const { cart, saved } = state;
   function toggleSaved(id) {
-    setSaved((ids) =>
-      ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
+    setState((prev) => ({
+      ...prev,
+      saved: prev.saved.includes(id)
+        ? prev.saved.filter((i) => i !== id)
+        : [...prev.saved, id],
+    }));
+  }
+
+  function updateCart(update) {
+    setState((prev) =>
+      prev.uid === uid ? { ...prev, cart: update(prev.cart) } : prev,
     );
   }
 
@@ -38,9 +47,9 @@ export function CartProvider({ children }) {
     saved,
     toggleSaved,
     change: (product, delta) =>
-      setCart((rows) => changeQuantity(rows, product, delta)),
-    remove: (id) => setCart((rows) => rows.filter((row) => row.id !== id)),
-    clearCart: () => setCart([]),
+      updateCart((rows) => changeQuantity(rows, product, delta)),
+    remove: (id) => updateCart((rows) => rows.filter((row) => row.id !== id)),
+    clearCart: () => updateCart(() => []),
   };
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

@@ -743,3 +743,37 @@ aside small {
     background-size: auto 84%;
   }
 }
+
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.login .help,
+.panel .help {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.login .google {
+  margin-top: 0.5rem;
+}
+@media (max-width: 420px) {
+  .account svg {
+    display: none;
+  }
+  .bar {
+    gap: 0.4rem;
+  }
+  nav {
+    gap: 0.65rem;
+  }
+  .brand {
+    letter-spacing: 0.12em;
+    font-size: 0.92rem;
+  }
+}
