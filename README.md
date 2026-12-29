@@ -1,8 +1,8 @@
-# Amplify · React e-commerce cart
+# Amplify · Vinyl record store
 
-A small electronics shop built with React, Vite, React Router and plain CSS. Browse products, filter by category, compare prices and save favourites. Firebase Authentication handles accounts. Checkout uses Razorpay test mode.
+A record shop built with React, Vite, React Router and plain CSS. All nine releases, artists, pressing details and prices are fictional demo listings. Search by artist or album, filter by genre, compare pressings, and save records. The For you sort recommends similar genres based on cart and saved items in this browser. Firebase Authentication handles accounts. Checkout uses Razorpay test mode.
 
-![Amplify wireless headphones](public/images/hero.webp)
+![Amplify record player](public/images/hero.webp)
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Vite embeds all `VITE_` values in the browser. Only use public configuration. Ne
 
 ## Try the checkout
 
-Add two headphones and a watch. The header should show three items and the cart should total ₹6,997. Choose **Sign in to check out** and sign in or register. The app returns to the cart. Choose **Pay ₹6,997 with Razorpay**. Use only test details. Dismissing Checkout preserves the cart. A test success callback shows the payment reference and clears the cart.
+Add two copies of Amber Hours and one of Blue Room. The header should show three items and the cart should total ₹6,497. Choose **Sign in to check out** and sign in or register. The app returns to the cart. Choose **Pay ₹6,497 with Razorpay**. Use only test details. Dismissing Checkout preserves the cart. A test success callback shows the payment reference and clears the cart.
 
 Checkout requests cards, netbanking, UPI, wallets, EMI, cardless EMI and Pay Later. Other eligible Razorpay methods remain visible. The display sequence cannot activate payment methods. Check **Account & Settings → Payment Methods** in the Razorpay dashboard if your account only offers UPI. Run `npm run payments:check` to inspect the configured test account without starting a payment.
 
@@ -43,4 +43,4 @@ The Node tests cover cart quantities, account separation, restored data and a Ra
 
 Deploy `dist` at the site root. The build creates direct entries for the cart, saved items and login pages. A Netlify redirect rule is included.
 
-Built by [Aniket Rawat](https://github.com/aniketrawat1). The hero, watch and speaker are AI-generated illustrations for the demo.
+Built by [Aniket Rawat](https://github.com/aniketrawat1). Album covers and the turntable image were AI-generated for the demo. Amber Hours includes an original 14-second AI-generated instrumental excerpt. Playback starts on request.

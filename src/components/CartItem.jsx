@@ -12,7 +12,7 @@ export default function CartItem({ item, locked }) {
       <div className="row-info">
         <h3>{item.title}</h3>
         <p>
-          {item.finish} · {money(item.price)} each
+          {item.artist} · {item.finish} · {money(item.price)} each
         </p>
         <div className="actions">
           <div className="stepper">

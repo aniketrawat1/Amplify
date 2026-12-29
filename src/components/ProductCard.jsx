@@ -1,37 +1,49 @@
 import { useCart } from "./context/hooks";
 import { money } from "../data/products";
 import Icon from "./Icon";
+import Sleeve from "./Sleeve";
 
-export default function ProductCard({ product, onView, onAdd }) {
+export default function ProductCard({ product, onView, onAdd, onCompare }) {
   const { saved, toggleSaved, cart } = useCart();
-  const { id, title, image, price, finish } = product;
-  const liked = saved.includes(id);
+  const { id, title, price, artist, format, genre } = product;
   const full = cart.some((row) => row.id === id && row.quantity >= 99);
   return (
     <article className="card">
       <button
         className="photo"
-        aria-label={`View ${title}`}
+        aria-label={"View " + title}
         onClick={() => onView(product)}
       >
-        <img className={`item-${id}`} src={image} alt={title} />
+        <Sleeve record={product} />
       </button>
       <button
         className="circle favorite"
-        aria-pressed={liked}
-        aria-label={`Save ${title}`}
+        aria-pressed={saved.includes(id)}
+        aria-label={"Save " + title}
         onClick={() => toggleSaved(id)}
       >
-        <Icon name="heart" filled={liked} />
+        <Icon name="heart" filled={saved.includes(id)} />
       </button>
       <div className="product-line">
         <div>
           <h3>
             <button onClick={() => onView(product)}>{title}</button>
           </h3>
-          <p>{finish}</p>
+          <p>{artist}</p>
         </div>
         <strong>{money(price)}</strong>
+      </div>
+      <div className="record-meta">
+        <span>
+          {genre} · {format}
+        </span>
+        <button
+          className="compare-link"
+          aria-label={"Compare " + title}
+          onClick={() => onCompare(product)}
+        >
+          <Icon name="compare" /> Compare
+        </button>
       </div>
       <button
         className="btn outline"

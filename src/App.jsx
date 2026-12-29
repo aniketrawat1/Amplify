@@ -16,14 +16,14 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/saved" element={<Home savedOnly />} />
+          <Route path="/saved" element={<Home key="saved" savedOnly />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <footer className="wrap">
-        <span>Amplify · Demo store</span>
+        <span>Amplify · Vinyl demo</span>
         <span>Built by Aniket Rawat</span>
       </footer>
     </>
