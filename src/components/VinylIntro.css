@@ -1,0 +1,241 @@
+.opening {
+  --travel: 0;
+  --pitch: 0deg;
+  --lean: 0deg;
+  position: relative;
+  flex: none;
+  height: 100vh;
+  height: 100svh;
+  color: #121212;
+  background: white;
+  overflow: hidden;
+  overflow-anchor: none;
+}
+.opening-top,
+.opening-notes {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 1;
+}
+.opening-top {
+  top: clamp(1rem, 4vh, 3rem);
+}
+.opening-top .brand {
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+}
+.opening-top .brand img {
+  filter: brightness(0);
+}
+.skip {
+  pointer-events: auto;
+  padding: 0.8rem 0.1rem;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+}
+.opening-notes {
+  bottom: clamp(1rem, 5vh, 3.8rem);
+  font:
+    0.8125rem/1.3 "Courier New",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.press-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1150px;
+  color: inherit;
+}
+.press-stage:focus-visible {
+  outline-offset: -6px;
+}
+.press-float {
+  position: relative;
+  width: min(100vw, 82vh);
+  width: min(100vw, 82svh);
+  aspect-ratio: 1;
+  transform: translateY(calc(38% * var(--travel)))
+    rotateX(calc(var(--pitch) + var(--travel) * 62deg)) rotateY(var(--lean))
+    scale(calc(1 - var(--travel) * 0.32));
+  opacity: calc(1 - var(--travel) * 0.95);
+}
+.press-surface,
+.press-fallback,
+.press-surface canvas,
+.press-label {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.press-surface {
+  animation: pour 0.95s cubic-bezier(0.16, 0.78, 0.2, 1) both;
+}
+.press-surface canvas {
+  visibility: hidden;
+}
+.press-fallback {
+  background: white url("/images/press.webp") center / contain no-repeat;
+  animation: drift 3s ease-in-out forwards;
+}
+.press-fallback::before {
+  content: "";
+  position: absolute;
+  inset: 11.24%;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, #ffffff13 0 1px, transparent 1px 3px),
+    conic-gradient(
+      from -65deg,
+      #111 0%,
+      #555 5%,
+      #111 14% 44%,
+      #515151 55%,
+      #111 66% 100%
+    );
+  animation: stamp 1.5s 0.75s both;
+}
+.press-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 54.6%, white 55%);
+  animation: clear-rim 0.6s 1.95s both;
+}
+.press-label {
+  inset: 37.45%;
+  width: 25.1%;
+  height: 25.1%;
+  animation:
+    stamp 0.62s 0.98s cubic-bezier(0.2, 0.9, 0.24, 1.08) both,
+    label-spin 1.8s 2.3s linear infinite;
+}
+.scroll-cue {
+  position: absolute;
+  bottom: clamp(1rem, 5vh, 3.8rem);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.scroll-cue::before {
+  content: "";
+  width: 15px;
+  height: 24px;
+  border: 1.4px solid;
+  border-radius: 14px;
+  background: radial-gradient(ellipse, black 1.65px, transparent 2px) center
+    3px/5px 6px no-repeat;
+  animation: signal 1.55s infinite;
+}
+.departing .press-label {
+  animation-delay: 0s, 2.3s;
+}
+.departing .scroll-cue {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+@keyframes pour {
+  from {
+    scale: 0.48;
+    rotate: -22deg;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+}
+@keyframes stamp {
+  from {
+    scale: 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes clear-rim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes label-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes drift {
+  from {
+    rotate: -42deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+@keyframes signal {
+  0%,
+  100% {
+    background-position: center 3px;
+  }
+  55% {
+    background-position: center 13px;
+  }
+}
+@media (max-width: 640px) {
+  .opening-top .brand {
+    font-size: 0.94rem;
+  }
+  .opening-top .brand img {
+    width: 28px;
+  }
+  .opening-notes {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+  .scroll-cue {
+    bottom: 13svh;
+  }
+  .press-float {
+    width: min(107vw, 69svh);
+  }
+  .press-stage {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-height: 440px) {
+  .opening-notes {
+    display: none;
+  }
+  .scroll-cue {
+    bottom: 3vh;
+  }
+  .opening-top {
+    top: 1vh;
+  }
+  .press-float {
+    width: min(100vw, 73svh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    display: none;
+  }
+}

@@ -4,6 +4,12 @@ A record shop built with React, Vite, React Router and plain CSS. All nine relea
 
 ![Amplify record player](public/images/hero.webp)
 
+## Opening animation
+
+On a fresh homepage visit, a WebGL fragment shader turns a pool of reflective metal into a grooved record. The pointer changes the reflections. The gold label spins at 33⅓ RPM. The page glides into the shop after about four seconds, or sooner on tap or scroll. Skip intro and Escape go straight to the store. The intro stays silent.
+
+The animation has a CSS fallback using a still rendered from the shader. Reduced motion, direct section links, and visits to other routes bypass the opening. Returning from the cart keeps the store in view.
+
 ## Run locally
 
 Use Node.js 22.12+ or Node.js 24 and npm.
