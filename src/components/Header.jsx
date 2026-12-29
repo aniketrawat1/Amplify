@@ -10,7 +10,7 @@ export default function Header() {
       <div className="wrap bar">
         <Link className="brand" to="/">
           <img src="/wave.svg" alt="" />
-          Sonora
+          Amplify
         </Link>
         <nav aria-label="Main">
           <NavLink to="/">Shop</NavLink>

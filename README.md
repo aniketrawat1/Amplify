@@ -1,8 +1,8 @@
-# Sonora · React e-commerce cart
+# Amplify · React e-commerce cart
 
 A small electronics shop built with React, Vite, React Router and plain CSS. Browse products, filter by category, compare prices and save favourites. Firebase Authentication handles accounts. Checkout uses Razorpay test mode.
 
-![Sonora wireless headphones](public/images/hero.webp)
+![Amplify wireless headphones](public/images/hero.webp)
 
 ## Run locally
 
@@ -18,6 +18,8 @@ Vite embeds all `VITE_` values in the browser. Only use public configuration. Ne
 ## Try the checkout
 
 Add two headphones and a watch. The header should show three items and the cart should total ₹6,997. Choose **Sign in to check out** and sign in or register. The app returns to the cart. Choose **Pay ₹6,997 with Razorpay**. Use only test details. Dismissing Checkout preserves the cart. A test success callback shows the payment reference and clears the cart.
+
+Checkout requests cards, netbanking, UPI, wallets, EMI, cardless EMI and Pay Later. Other eligible Razorpay methods remain visible. The display sequence cannot activate payment methods. Check **Account & Settings → Payment Methods** in the Razorpay dashboard if your account only offers UPI. Run `npm run payments:check` to inspect the configured test account without starting a payment.
 
 This is a frontend demonstration. No real money is collected. The reference is a client-side test result. There is no merchant order database, order creation on a server, signature verification or fulfillment. A production checkout would need to authenticate the buyer, recalculate prices, create Razorpay orders and verify payments on a trusted server before recording paid orders.
 

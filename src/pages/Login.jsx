@@ -73,7 +73,7 @@ export default function Login() {
       <p>
         {destination === "/cart"
           ? "Return to your cart for Razorpay test checkout."
-          : "Welcome to Sonora."}
+          : "Welcome to Amplify."}
       </p>
       <form onSubmit={login}>
         <label>

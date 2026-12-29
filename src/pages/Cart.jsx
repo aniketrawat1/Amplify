@@ -5,7 +5,7 @@ import { auth } from "../firebase/firebase";
 import CartItem from "../components/CartItem";
 import Icon from "../components/Icon";
 import { money } from "../data/products";
-import { isTestKey, startTestPayment } from "../data/checkout";
+import { isTestKey, paymentMethods, startTestPayment } from "../data/checkout";
 
 const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
 const testPayment = Boolean(auth && isTestKey(key));
@@ -115,6 +115,17 @@ function CartPage() {
               : "Firebase and a Razorpay test key ID are required."}
           </small>
           {error && <p role="alert">{error}</p>}
+          {testPayment && (
+            <details className="payment-info">
+              <summary>Payment methods</summary>
+              <p>Only eligible options appear in Razorpay. The store supports the following methods when enabled for the test account.</p>
+              <ul>
+                {paymentMethods.map(({ code, label }) => (
+                  <li key={code}>{label}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </aside>
       </div>
     </section>

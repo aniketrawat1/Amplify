@@ -86,6 +86,13 @@ test("Razorpay stub receives paise and distinguishes dismissal from success", as
     const cancelled = start();
     assert.equal(options.amount, 199900);
     assert.equal(options.currency, "INR");
+    assert.equal(options.name, "Amplify");
+    assert.deepEqual(options.config.display.sequence, [
+      "card", "netbanking", "upi", "wallet", "emi", "cardless_emi", "paylater",
+    ]);
+    assert.equal(options.config.display.preferences.show_default_blocks, true);
+    assert.equal(options.config.display.hide, undefined);
+    assert.equal(options.prefill.method, undefined);
     options.modal.ondismiss();
     assert.equal(await cancelled, null);
     const paid = start();

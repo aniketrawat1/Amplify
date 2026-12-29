@@ -1,3 +1,15 @@
+// Prioritise cards and banks without excluding any other eligible method.
+// Razorpay applies the merchant's activation status and the order's eligibility.
+export const paymentMethods = [
+  { code: "card", label: "Credit or debit card" },
+  { code: "netbanking", label: "Netbanking" },
+  { code: "upi", label: "UPI" },
+  { code: "wallet", label: "Wallets" },
+  { code: "emi", label: "EMI" },
+  { code: "cardless_emi", label: "Cardless EMI" },
+  { code: "paylater", label: "Pay Later" },
+];
+
 export function isTestKey(key) {
   return /^rzp_test_[A-Za-z0-9]+$/.test(key);
 }
@@ -19,8 +31,14 @@ export function startTestPayment(key, email, total) {
           key,
           amount,
           currency: "INR",
-          name: "Sonora",
+          name: "Amplify",
           description: "Test checkout",
+          config: {
+            display: {
+              sequence: paymentMethods.map(({ code }) => code),
+              preferences: { show_default_blocks: true },
+            },
+          },
           prefill: { email },
           theme: { color: "#1c1b19" },
           handler: (response) => {

@@ -23,7 +23,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="wrap">
-        <span>Sonora · Demo store</span>
+        <span>Amplify · Demo store</span>
         <span>Built by Aniket Rawat</span>
       </footer>
     </>
