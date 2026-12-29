@@ -28,8 +28,11 @@ export function restoreCart(rows) {
 }
 
 export function changeQuantity(cart, product, delta) {
+  if (!Number.isSafeInteger(delta) || delta === 0) return cart;
   if (!cart.some((row) => row.id === product.id)) {
-    return delta > 0 ? [...cart, { ...product, quantity: 1 }] : cart;
+    return delta > 0
+      ? [...cart, { ...product, quantity: Math.min(99, delta) }]
+      : cart;
   }
   return cart
     .map((row) =>

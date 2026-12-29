@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../components/context/hooks";
 import ProductCard from "../components/ProductCard";
 import Comparison from "../components/Comparison";
 import ListeningRoom from "../components/ListeningRoom";
-import Sleeve from "../components/Sleeve";
+import RecordDetail from "../components/RecordDetail";
 import Icon from "../components/Icon";
-import products, { genres, money, selectRecords } from "../data/products";
+import products, {
+  genres,
+  linkedRecord,
+  selectRecords,
+} from "../data/products";
 
 const picks = products.filter((p) => p.preview);
 
@@ -15,8 +19,10 @@ export default function Home({ savedOnly = false }) {
   const [genre, setGenre] = useState("All");
   const [sort, setSort] = useState("featured");
   const [query, setQuery] = useState("");
-  const [detail, setDetail] = useState(null);
-  const [compare, setCompare] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [compare, setCompare] = useState(null);
+  const detail = compare || linkedRecord(location.search);
   const [notice, setNotice] = useState("");
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
@@ -69,20 +75,54 @@ export default function Home({ savedOnly = false }) {
       if (error.name !== "AbortError") setAudioError(true);
     }
   }
-  function view(product, compareMode = false) {
-    if (record !== product || compareMode) player.current.pause();
-    setDetail(product);
-    setCompare(compareMode);
-    dialog.current.showModal();
+  useLayoutEffect(() => {
+    if (!detail) return;
+    const modal = dialog.current;
+    modal.showModal();
+    modal.scrollTop = 0;
+    return () => modal.close();
+  }, [detail]);
+
+  useEffect(() => {
+    if ((detail && (compare || record !== detail)) || (!detail && savedOnly)) {
+      player.current.pause();
+    }
+  }, [detail, record, compare, savedOnly]);
+
+  // Keep the collection mounted so its search, sorting and scroll position survive Back.
+  function view(product) {
+    const params = new URLSearchParams(location.search);
+    params.set("record", product.slug);
+    navigate(
+      { search: params.toString(), hash: location.hash },
+      { state: { fromCollection: true } },
+    );
   }
-  function add(product) {
-    change(product, 1);
-    dialog.current.close();
-    setNotice(product.title + " added");
+
+  function dismiss() {
+    if (compare) {
+      setCompare(null);
+    } else if (location.state?.fromCollection) {
+      navigate(-1);
+    } else {
+      const params = new URLSearchParams(location.search);
+      params.delete("record");
+      navigate(
+        { search: params.toString(), hash: location.hash },
+        { replace: true },
+      );
+    }
+  }
+
+  function add(product, quantity = 1) {
+    change(product, quantity);
+    if (detail) dismiss();
+    setNotice(
+      (quantity > 1 ? quantity + " × " : "") + product.title + " added",
+    );
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setNotice(""), 3500);
   }
-  const full = cart.some((row) => row.id === detail?.id && row.quantity >= 99);
   const preview = (product, hero = false) => (
     <button
       type="button"
@@ -208,7 +248,7 @@ export default function Home({ savedOnly = false }) {
               product={product}
               onView={view}
               onAdd={add}
-              onCompare={(p) => view(p, true)}
+              onCompare={setCompare}
             />
           ))}
         </div>
@@ -241,19 +281,19 @@ export default function Home({ savedOnly = false }) {
       </section>
       <dialog
         ref={dialog}
-        aria-label={compare ? "Compare records" : "Record details"}
-        onClose={() => {
-          setDetail(null);
-          if (savedOnly) player.current?.pause();
+        aria-label={compare ? "Compare records" : detail?.title}
+        onCancel={(event) => {
+          event.preventDefault();
+          dismiss();
         }}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
+        onClick={(event) => {
+          if (event.target === dialog.current) dismiss();
         }}
       >
         <button
           className="circle close"
           aria-label="Close dialog"
-          onClick={() => dialog.current.close()}
+          onClick={dismiss}
         >
           <Icon name="close" />
         </button>
@@ -261,32 +301,13 @@ export default function Home({ savedOnly = false }) {
           (compare ? (
             <Comparison first={detail} onAdd={add} />
           ) : (
-            <div className="detail">
-              <div className="photo">
-                <Sleeve record={detail} />
-              </div>
-              <div className="detail-copy">
-                <p>
-                  {detail.genre} · {detail.year}
-                </p>
-                <h2>{detail.title}</h2>
-                <h3>{detail.artist}</h3>
-                <p>{detail.description}</p>
-                <p className="pressing">
-                  {detail.format} · {detail.rpm} RPM · {detail.finish}
-                </p>
-                {detail.preview && preview(detail)}
-                <button
-                  className="btn"
-                  disabled={full}
-                  onClick={() => add(detail)}
-                >
-                  {full
-                    ? "Cart limit reached"
-                    : "Add to cart · " + money(detail.price)}
-                </button>
-              </div>
-            </div>
+            <RecordDetail
+              key={detail.id}
+              product={detail}
+              playing={playing && record === detail}
+              preview={detail.preview && preview(detail)}
+              onAdd={add}
+            />
           ))}
       </dialog>
       {notice && (

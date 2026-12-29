@@ -4,6 +4,10 @@ A record shop built with React, Vite, React Router and plain CSS. All nine relea
 
 ![Amplify record player](public/images/hero.webp)
 
+## Record details
+
+Open a cover to switch between the sleeve and vinyl, save a record or select multiple copies. The button shows the total for the copies being added. Each record has a direct link such as `/?record=blue-room`. Opening one skips the intro. Back from a record opened in the shop restores the collection with the active filters.
+
 ## Opening animation
 
 On a fresh homepage visit, a WebGL fragment shader turns a pool of liquid gold into a grooved record. The pointer changes the reflections. The gold label spins at 33⅓ RPM. The page glides into the shop after about four seconds, or sooner on tap or scroll. Skip intro and Escape go straight to the store. The intro stays silent.

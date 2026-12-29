@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { linkedRecord } from "./data/products";
 import VinylIntro from "./components/VinylIntro";
 import Header from "./components/Header";
 import Home from "./pages/Home";
@@ -13,11 +14,12 @@ import Cart from "./pages/Cart";
 import Login from "./pages/Login";
 
 export default function App() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
   const [intro, setIntro] = useState(
     () =>
       pathname === "/" &&
       !hash &&
+      !linkedRecord(search) &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const store = useRef(null);

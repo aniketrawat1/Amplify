@@ -1,0 +1,247 @@
+.record-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(940px, 92vw);
+  background: #fcfbf9;
+}
+.record-display {
+  background: #181614;
+  background: radial-gradient(
+    ellipse at 35% 42%,
+    color-mix(in srgb, var(--glow) 40%, #120f0d),
+    #141310 76%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 3.75rem 0;
+}
+.record-art {
+  position: relative;
+  width: 83%;
+  aspect-ratio: 1.34;
+  filter: drop-shadow(0 14px 12px #0007);
+}
+.record-art img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: auto;
+  height: 100%;
+  box-shadow: 3px 0 5px #0006;
+  transition:
+    transform 0.6s cubic-bezier(0.22, 0.75, 0.23, 1),
+    opacity 0.45s;
+}
+.record-art .disc {
+  right: 0;
+  transition: transform 0.65s cubic-bezier(0.22, 0.75, 0.23, 1);
+}
+.record-art[data-vinyl="true"] .disc {
+  transform: translateX(-20%) rotate(40deg) scale(1.12);
+}
+.record-art[data-vinyl="true"] img {
+  transform: translateX(-114%) rotate(-8deg);
+  opacity: 0;
+}
+.record-sticker {
+  position: absolute;
+  inset: 34%;
+  background-size: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #111;
+}
+.record-sticker:after {
+  content: "";
+  position: absolute;
+  inset: 46%;
+  background: #151412;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #fffc;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .record-sticker {
+    animation: label-turn 1.8s linear infinite paused;
+  }
+  .record-sticker[data-playing="true"] {
+    animation-play-state: running;
+  }
+  @keyframes label-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  dialog[open] .record-detail {
+    animation: unpack 0.32s ease-out;
+  }
+  @keyframes unpack {
+    from {
+      opacity: 0.3;
+      transform: translateY(10px);
+    }
+  }
+}
+.record-switch {
+  display: flex;
+  border-radius: 30px;
+  padding: 4px;
+  border: 1px solid #ffffff45;
+  color: #fff;
+  background: #100e0cc9;
+}
+.record-switch button {
+  font-size: 0.9rem;
+  min-width: 5.5rem;
+  min-height: 38px;
+  border-radius: 30px;
+}
+.record-switch button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #15130e;
+}
+.detail-copy {
+  padding: 3.5rem clamp(1.4rem, 3vw, 2.7rem) 2.4rem;
+}
+.detail-copy .edition {
+  color: #83571d;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.64rem;
+}
+.detail-copy h2 {
+  font-size: clamp(2.3rem, 4vw, 3.45rem);
+}
+.detail-copy .credit {
+  font-size: 1.1rem;
+  margin-top: 0.3rem;
+}
+.detail-copy p {
+  margin: 1.1rem 0;
+  line-height: 1.55;
+}
+.specs {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+  margin: 0;
+}
+.specs dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.specs dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.sample {
+  display: inline-block;
+  width: 0.76rem;
+  height: 0.76rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+}
+.detail-copy .listen {
+  margin-top: 0.65rem;
+}
+.detail-copy .listen:hover {
+  color: #87500b;
+}
+.order-line,
+.order-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.order-line {
+  justify-content: space-between;
+  margin: 1.25rem 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.order-line strong {
+  font-size: 1.28rem;
+  color: #151412;
+}
+.order-line small {
+  display: block;
+  font-size: 0.85rem;
+}
+.order-line .stepper {
+  color: #151412;
+  font-size: 1rem;
+}
+.order-line .stepper button {
+  width: 42px;
+  height: 42px;
+}
+.order-actions .btn {
+  flex: 1;
+  padding-inline: 0.5rem;
+}
+.save-release {
+  border: 1px solid #ccc5bd;
+  border-radius: 8px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.save-release:hover {
+  background: #f2ece2;
+}
+.save-release[aria-pressed="true"] {
+  color: #a33b2c;
+}
+@media (max-width: 760px) {
+  .record-detail {
+    grid-template-columns: 1fr;
+    width: min(480px, 92vw);
+  }
+  .record-display {
+    padding: 2.2rem 0 1rem;
+    gap: 1rem;
+  }
+  .record-art {
+    width: min(74%, max(190px, 32svh));
+  }
+  .detail-copy {
+    padding: 1.3rem;
+  }
+  .detail-copy p {
+    margin: 0.8rem 0;
+  }
+  .record-switch button {
+    min-height: 36px;
+  }
+  .specs {
+    padding: 0.7rem 0;
+  }
+  .order-line {
+    margin: 0.85rem 0;
+  }
+}
+@media (max-width: 375px) {
+  .detail-copy {
+    padding: 1rem;
+  }
+  .order-line .stepper button {
+    width: 36px;
+  }
+  .specs {
+    gap: 0.6rem;
+  }
+  .specs dd {
+    font-size: 0.875rem;
+  }
+  .order-actions .btn {
+    font-size: 0.875rem;
+  }
+}

@@ -435,29 +435,11 @@ dialog::backdrop {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-.detail {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: min(780px, 92vw);
-}
-.detail .photo {
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-.detail-copy {
-  padding: 3.5rem 2rem 2.5rem;
-}
-.detail-copy p,
 .panel p {
   margin: 0.9rem 0;
 }
-.detail h2,
 .panel h2 {
   font-size: 2rem;
-}
-.detail-copy .btn {
-  margin-top: 0.65rem;
 }
 .notice {
   position: fixed;
@@ -662,18 +644,6 @@ aside small {
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .detail {
-    grid-template-columns: 1fr;
-  }
-  .detail .photo {
-    height: 30svh;
-  }
-  .detail-copy {
-    padding: 1.25rem;
-  }
-  .detail-copy p {
-    margin: 0.55rem 0;
   }
 }
 @media (max-width: 560px) {
@@ -914,18 +884,6 @@ aside small {
   background: linear-gradient(135deg, #f3f0eb, #e7e3dd);
   border-radius: 10px;
 }
-.detail-copy h3 {
-  margin-top: 0.4rem;
-  font-size: 1rem;
-}
-.detail-copy .btn {
-  width: 100%;
-}
-.detail-copy .pressing {
-  font-size: 0.9rem;
-  color: #161513;
-  font-weight: 500;
-}
 .comparison {
   width: min(600px, 92vw);
   padding: 2rem;
@@ -1007,15 +965,6 @@ aside small {
   .sleeve {
     width: 75%;
   }
-  .detail .sleeve {
-    width: auto;
-    height: 75%;
-    max-width: 80%;
-  }
-  .detail .sleeve img {
-    max-width: 74%;
-    object-fit: contain;
-  }
   .comparison {
     padding: 1.35rem;
   }
@@ -1051,9 +1000,6 @@ aside small {
   .hero .wrap {
     height: 399px;
   }
-  .detail .photo {
-    height: 26svh;
-  }
   .cart-row {
     display: grid;
     grid-template-columns: 24vw 1fr;
@@ -1068,12 +1014,6 @@ aside small {
   .cart-row .row-info {
     grid-column: 2;
     grid-row: 1 / span 2;
-  }
-  .detail-copy {
-    padding-block: 1rem;
-  }
-  .detail-copy p {
-    font-size: 0.92rem;
   }
 }
 @media (max-width: 365px) {

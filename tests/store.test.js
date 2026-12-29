@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import products, { genres, selectRecords } from "../src/data/products.js";
+import products, {
+  genres,
+  linkedRecord,
+  selectRecords,
+} from "../src/data/products.js";
 import {
   changeQuantity,
   readList,
@@ -221,4 +225,22 @@ test("the listening room has three distinct previews with a dial colour and time
     assert.match(record.tint, /^#[a-f0-9]{6}$/i);
     assert.ok(record.seconds > 0 && record.seconds < 60);
   }
+});
+
+test("each album has a unique link and invalid links leave the shop open", () => {
+  for (const record of products) {
+    assert.equal(linkedRecord("?record=" + record.slug), record);
+  }
+  assert.equal(linkedRecord("?record=unknown"), undefined);
+  assert.equal(linkedRecord("?x=0&record=blue-room"), blue);
+  assert.equal(linkedRecord(""), undefined);
+});
+
+test("adding multiple copies updates quantity and subtotal up to the per-record limit", () => {
+  assert.equal(changeQuantity([], amber, 105)[0].quantity, 99);
+  assert.deepEqual(changeQuantity([], amber, 1.5), []);
+  let cart = changeQuantity([], amber, 3);
+  assert.deepEqual(totals(cart), { count: 3, total: 5997 });
+  cart = changeQuantity(cart, amber, 96);
+  assert.equal(changeQuantity(cart, amber, 1)[0].quantity, 99);
 });

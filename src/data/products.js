@@ -137,10 +137,16 @@ const records = [
   },
 ];
 
-const products = records.map((record) => ({
-  ...record,
-  image: "/images/" + record.title.toLowerCase().replaceAll(" ", "-") + ".webp",
-}));
+const products = records.map((record) => {
+  const slug = record.title.toLowerCase().replaceAll(" ", "-");
+  return { ...record, slug, image: "/images/" + slug + ".webp" };
+});
+
+export function linkedRecord(search) {
+  const slug = new URLSearchParams(search).get("record");
+  return products.find((product) => product.slug === slug);
+}
+
 export default products;
 export const genres = ["All", ...new Set(products.map((p) => p.genre))];
 const rupees = new Intl.NumberFormat("en-IN", {
