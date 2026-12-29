@@ -43,4 +43,4 @@ The Node tests cover cart quantities, account separation, restored data and a Ra
 
 Deploy `dist` at the site root. The build creates direct entries for the cart, saved items and login pages. A Netlify redirect rule is included.
 
-Built by [Aniket Rawat](https://github.com/aniketrawat1). Album covers and the turntable image were AI-generated for the demo. Amber Hours includes an original 14-second AI-generated instrumental excerpt. Playback starts on request.
+Built by [Aniket Rawat](https://github.com/aniketrawat1). Album covers and the turntable image were AI-generated for the demo. The Listening Room features original AI-generated instrumental excerpts for Amber Hours, Blue Room and Soft Static. Swipe the sleeves or use the previous and next controls to switch records. Playback starts on request.

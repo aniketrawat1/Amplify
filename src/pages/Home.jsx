@@ -3,9 +3,12 @@ import { Link } from "react-router-dom";
 import { useCart } from "../components/context/hooks";
 import ProductCard from "../components/ProductCard";
 import Comparison from "../components/Comparison";
+import ListeningRoom from "../components/ListeningRoom";
 import Sleeve from "../components/Sleeve";
 import Icon from "../components/Icon";
 import products, { genres, money, selectRecords } from "../data/products";
+
+const picks = products.filter((p) => p.preview);
 
 export default function Home({ savedOnly = false }) {
   const { cart, change, saved } = useCart();
@@ -21,20 +24,53 @@ export default function Home({ savedOnly = false }) {
   const dialog = useRef(null);
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
-  const featured = products.find((p) => p.preview);
+  const [record, setRecord] = useState(picks[0]);
+  const sound = useRef(null);
+  useEffect(
+    () => () => {
+      sound.current?.context.close();
+    },
+    [],
+  );
   const items = selectRecords({ genre, query, sort, cart, saved, savedOnly });
 
-  async function togglePlay() {
-    if (!player.current.paused) return player.current.pause();
+  function selectRecord(next) {
+    if (record === next) return;
+    const audio = player.current;
+    audio.pause();
+    setPlaying(false);
+    audio.src = next.preview;
+    setAudioError(false);
+    setRecord(next);
+  }
+
+  async function togglePlay(next) {
+    const audio = player.current;
+    if (next === record && !audio.paused) return audio.pause();
+    selectRecord(next);
+    // Only create the audio graph in response to a user gesture.
+    if (!sound.current && window.AudioContext) {
+      try {
+        const context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 512;
+        context.createMediaElementSource(audio).connect(analyser);
+        analyser.connect(context.destination);
+        sound.current = { context, analyser };
+      } catch {
+        // The native audio player also works without a visualizer.
+      }
+    }
+    sound.current?.context.resume().catch(() => {});
     try {
       setAudioError(false);
-      await player.current.play();
-    } catch {
-      setAudioError(true);
+      await audio.play();
+    } catch (error) {
+      if (error.name !== "AbortError") setAudioError(true);
     }
   }
   function view(product, compareMode = false) {
-    if (!product.preview || compareMode) player.current.pause();
+    if (record !== product || compareMode) player.current.pause();
     setDetail(product);
     setCompare(compareMode);
     dialog.current.showModal();
@@ -47,25 +83,43 @@ export default function Home({ savedOnly = false }) {
     timer.current = setTimeout(() => setNotice(""), 3500);
   }
   const full = cart.some((row) => row.id === detail?.id && row.quantity >= 99);
-  const preview = (
-    <button type="button" className="listen" onClick={togglePlay}>
+  const preview = (product, hero = false) => (
+    <button
+      type="button"
+      className="listen"
+      onClick={() => {
+        togglePlay(product);
+        if (hero)
+          document.getElementById("listening-room")?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "instant"
+              : "smooth",
+            block: "center",
+          });
+      }}
+    >
       <span>
-        <Icon name={playing ? "pause" : "play"} filled />
+        <Icon name={playing && product === record ? "pause" : "play"} filled />
       </span>
-      {audioError
+      {audioError && product === record
         ? "Retry preview"
-        : playing
+        : playing && product === record
           ? "Pause preview"
-          : "Preview Amber Hours"}
+          : "Preview " + product.title}
     </button>
   );
   return (
     <>
       <audio
         ref={player}
-        src={featured.preview}
+        src={picks[0].preview}
         preload="none"
-        onPlay={() => setPlaying(true)}
+        onPlaying={() => setPlaying(true)}
+        onError={() => {
+          setPlaying(false);
+          setAudioError(true);
+        }}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
       />
@@ -80,10 +134,24 @@ export default function Home({ savedOnly = false }) {
               <a className="btn gold" href="#records">
                 Browse records
               </a>
-              {preview}
+              {preview(record, true)}
             </div>
           </div>
         </section>
+      )}
+      {!savedOnly && (
+        <ListeningRoom
+          records={picks}
+          record={record}
+          playing={playing}
+          sound={sound}
+          player={player}
+          error={audioError}
+          onPlay={togglePlay}
+          onSelect={selectRecord}
+          onAdd={add}
+          onView={view}
+        />
       )}
       <section id="records" className="wrap collection">
         <div className="toolbar">
@@ -207,7 +275,7 @@ export default function Home({ savedOnly = false }) {
                 <p className="pressing">
                   {detail.format} · {detail.rpm} RPM · {detail.finish}
                 </p>
-                {detail.preview && preview}
+                {detail.preview && preview(detail)}
                 <button
                   className="btn"
                   disabled={full}

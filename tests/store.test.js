@@ -208,3 +208,17 @@ test("all record covers and preview files are present", async () => {
     }
   }
 });
+
+test("the listening room has three distinct previews with a dial colour and timer", () => {
+  const picks = products.filter((record) => record.preview);
+  assert.equal(picks[0], amber);
+  assert.equal(picks.length, 3);
+  assert.equal(
+    new Set(picks.map((record) => record.preview)).size,
+    picks.length,
+  );
+  for (const record of picks) {
+    assert.match(record.tint, /^#[a-f0-9]{6}$/i);
+    assert.ok(record.seconds > 0 && record.seconds < 60);
+  }
+});

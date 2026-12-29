@@ -14,10 +14,15 @@ const records = [
     description:
       "Loose guitar chords, a round bass line and an unhurried backbeat. A warm set for the last stretch of daylight.",
     preview: "/audio/amber-hours.mp3",
+    tint: "#f4bc72",
+    seconds: 14,
   },
   {
     id: 102,
     title: "Blue Room",
+    preview: "/audio/blue-room.mp3",
+    tint: "#83b7ff",
+    seconds: 13,
     artist: "Eli Mercer Quartet",
     genre: "Jazz",
     price: 2499,
@@ -32,6 +37,9 @@ const records = [
   {
     id: 103,
     title: "Soft Static",
+    preview: "/audio/soft-static.mp3",
+    tint: "#ff9287",
+    seconds: 11,
     artist: "Phase Garden",
     genre: "Electronic",
     price: 1499,
